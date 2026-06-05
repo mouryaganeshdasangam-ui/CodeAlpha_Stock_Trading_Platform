@@ -1,0 +1,3 @@
+# transactions.csv — Apex Stock Trading Platform
+# timestamp,type,symbol,quantity,pricePerShare
+2026-06-05T16:21:27.811374,BUY,NVDA,3,882.5781
