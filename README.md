@@ -1,57 +1,123 @@
-# Stock Trading Platform
+# 📈 Apex Stock Trading Platform
 
-A complete, feature-rich Java Stock Trading Platform built with Object-Oriented Programming (OOP) principles, supporting both a Swing GUI and a CLI interface. The application lets users view real-time market data, buy/sell stocks, manage cash balances, view portfolio net assets, trace transaction histories, and simulate market volatility. Portfolio data is persisted via a pluggable **dual storage back-end** — plain CSV files (default, no dependencies) or a **SQLite relational database**.
+<div align="center">
 
----
+![Java](https://img.shields.io/badge/Java-21+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![OOP](https://img.shields.io/badge/Paradigm-OOP-blue?style=for-the-badge)
+![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
+![Storage](https://img.shields.io/badge/Storage-CSV%20%7C%20SQLite-lightgrey?style=for-the-badge)
 
-## Table of Contents
-1. [OOP Concepts Explained](#1-oop-concepts-explained)
-2. [Project Architecture & Classes](#2-project-architecture--classes)
-3. [Features & Design Decisions](#3-features--design-decisions)
-4. [File Persistence Structure](#4-file-persistence-structure)
-5. [SQLite Database Mode](#5-sqlite-database-mode)
-6. [Compilation & Execution Steps](#6-compilation--execution-steps)
-7. [Sample Input & Output Sessions](#7-sample-input--output-sessions)
+A complete, feature-rich Java Stock Trading Platform built with **Object-Oriented Programming (OOP)** principles, supporting both a **Swing GUI** and a **CLI** interface.
+
+</div>
 
 ---
 
-## 1. OOP Concepts Explained
+## 📋 Table of Contents
 
-This application is built from the ground up using core Object-Oriented Programming (OOP) principles:
+1. [Project Overview](#-project-overview)
+2. [Key Features](#-key-features)
+3. [OOP Concepts Explained](#-oop-concepts-explained)
+4. [Project Architecture & Classes](#-project-architecture--classes)
+5. [File Persistence Structure](#-file-persistence-structure)
+6. [SQLite Database Mode](#-sqlite-database-mode)
+7. [Compilation & Execution](#-compilation--execution)
+8. [Sample Sessions](#-sample-sessions)
+9. [Project Structure](#-project-structure)
+
+---
+
+## 🌐 Project Overview
+
+The **Apex Stock Trading Platform** is an educational Java application that simulates a real-world stock trading environment. Users can:
+
+- 📊 **View real-time market data** with simulated price ticks
+- 💹 **Buy and sell stocks** with balance and quantity validation
+- 💰 **Manage a cash wallet** and track total net assets
+- 📁 **View portfolio details** including cost basis, P&L, and holdings value
+- 🧾 **Trace full transaction histories** with timestamps
+- 🌪️ **Trigger market volatility events** to simulate economic news
+- 💾 **Persist all data** across sessions via a pluggable dual storage back-end
+
+Portfolio data is persisted via a **pluggable dual storage back-end**:
+- **File I/O** — plain CSV files (default, zero external dependencies)
+- **SQLite** — a relational database via `sqlite-jdbc` JAR
+
+---
+
+## ✨ Key Features
+
+| Feature | Description |
+|---|---|
+| 🔄 **Live Price Simulation** | Every market view triggers ±1.5% micro-fluctuations, mirroring a live marketplace |
+| 📉 **Market Volatility Events** | Simulate macroeconomic shocks with ±8% sudden price swings |
+| ⚖️ **Cost-Averaging Logic** | Weighted average buy price recalculated on each additional purchase |
+| ✅ **Robust Input Validation** | Prevents crashes from non-numeric input and out-of-range values via try-catch loops |
+| 💾 **Dual Persistence Modes** | Seamlessly switch between CSV File I/O and SQLite with auto-fallback |
+| 🖥️ **Dual Interface Modes** | Choose between a graphical Swing GUI or a text-based CLI |
+| 🔁 **Session Continuity** | Saves and restores investor profile, portfolio, transaction log, and market prices |
+
+---
+
+## 🧠 OOP Concepts Explained
+
+This application is built from the ground up using the four core OOP principles:
+
+---
 
 ### A. Classes & Objects
-- **Class**: A class is a blueprint or template from which individual objects are created. For example, `Stock.java` acts as a template defining what data (symbol, companyName, currentPrice) and behaviors (simulatePriceChange()) a stock should have.
-- **Object**: An object is a concrete instance of a class. When the platform is run, we instantiate objects like `new Stock("AAPL", "Apple Inc.", 185.50)`, which occupy memory and maintain their own individual state.
 
-### B. Encapsulation
-- **Encapsulation** is the mechanism of wrapping data (variables) and code acting on the data (methods) together as a single unit. 
-- In this project, all class properties (e.g., `symbol`, `balance`, `portfolio`, `quantity`) are declared as `private`.
-- We restrict direct external access to these variables and expose them only through public **Getter** and **Setter** methods.
-- This allows us to perform validation (e.g., in `Stock.setCurrentPrice(double)`, we prevent negative or zero stock prices, and in `Investor.setBalance(double)`, we prevent negative balances).
+> A **class** is a blueprint; an **object** is a concrete instance of that blueprint.
 
-### C. Constructors
-- A **Constructor** is a special block of code that is called when an instance of an object is created. It has the same name as the class and initializes the object's fields.
-- Overloading is demonstrated in `Transaction.java` with two constructors:
-  1. A constructor accepting four arguments (`type`, `symbol`, `quantity`, `pricePerShare`) which automatically captures the current time using `LocalDateTime.now()`.
-  2. A constructor accepting five arguments, including a custom `LocalDateTime`, which is used when loading transaction logs from file persistence.
-
-### D. Composition
-- **Composition** is a design technique where one class contains a reference to an instance of another class (a "has-a" relationship).
-- The `Portfolio` class demonstrates composition because it does not simply store a stock symbol string; it holds a reference to a `Stock` object:
-  ```java
-  public class Portfolio {
-      private Stock stock; // Composition: Portfolio HAS-A Stock
-      private int quantity;
-      ...
-  }
-  ```
-- This design permits changes in a stock's current price in the market to automatically propagate and reflect inside the holding's current value calculations.
+- `Stock.java` acts as a template defining what data (`symbol`, `companyName`, `currentPrice`) and behaviors (`simulatePriceChange()`) a stock should have.
+- At runtime, we create instances like `new Stock("AAPL", "Apple Inc.", 185.50)`, each occupying its own memory and maintaining its own state.
 
 ---
 
-## 2. Project Architecture & Classes
+### B. Encapsulation
 
-The project consists of 6 files:
+> **Encapsulation** wraps data and methods into a single unit and controls access through a well-defined interface.
+
+- All class properties — `symbol`, `balance`, `portfolio`, `quantity` — are declared **`private`**.
+- External access is controlled exclusively through **public getter and setter methods**.
+- Validation logic lives inside setters:
+  - `Stock.setCurrentPrice(double)` — prevents zero or negative prices.
+  - `Investor.setBalance(double)` — prevents negative cash balances.
+
+---
+
+### C. Constructors
+
+> A **constructor** initializes a new object. **Overloaded constructors** allow the same class to be built in multiple ways.
+
+`Transaction.java` demonstrates constructor overloading with two constructors:
+
+| Constructor | Arguments | Use Case |
+|---|---|---|
+| 4-arg | `type, symbol, quantity, pricePerShare` | New live trade — timestamp captured via `LocalDateTime.now()` |
+| 5-arg | `type, symbol, quantity, pricePerShare, timestamp` | Loading historical records from persistent storage |
+
+---
+
+### D. Composition
+
+> **Composition** ("has-a" relationship) means one class contains an instance of another class as a field.
+
+`Portfolio` does not just store a stock ticker string — it holds a **direct reference** to a `Stock` object:
+
+```java
+public class Portfolio {
+    private Stock stock; // Composition: Portfolio HAS-A Stock
+    private int quantity;
+    // ...
+}
+```
+
+This means when the market's `Stock` price changes, every `Portfolio` holding referencing that stock automatically reflects the updated value — no manual syncing required.
+
+---
+
+## 🏗️ Project Architecture & Classes
 
 ```
 Stock Trading Platform/
@@ -64,116 +130,129 @@ Stock Trading Platform/
 └── StockTradingPlatform.java   # Main orchestration, input validations, menu loop & GUI
 ```
 
-### Class and Method Breakdown
+---
 
-#### 1. `Stock`
+### 📦 Class & Method Breakdown
+
+#### 1. `Stock.java`
 Represents an individual security traded on the market.
-* **Fields**:
-  * `symbol`: Unique code (e.g., `MSFT`).
-  * `companyName`: Name of the corporation.
-  * `currentPrice`: Current trade value.
-  * `previousPrice`: Price of the security prior to the latest simulation.
-* **Methods**:
-  * `simulatePriceChange(double percentageChange)`: Modifies `currentPrice` and sets `previousPrice` to keep track of the tick direction.
-  * `getPriceChangePercentage()`: Computes percentage deviation between current and previous price.
 
-#### 2. `Portfolio`
-Represents an investor's ownership of a stock.
-* **Fields**:
-  * `stock`: Reference to the `Stock` object.
-  * `quantity`: Number of shares owned.
-  * `averageBuyPrice`: Weighted average cost basis.
-* **Methods**:
-  * `getHoldingValue()`: Returns `quantity * stock.getCurrentPrice()`.
-  * `getTotalCost()`: Returns `quantity * averageBuyPrice`.
-  * `getProfitLoss()`: Returns `getHoldingValue() - getTotalCost()`.
-  * `getProfitLossPercentage()`: Returns `(getProfitLoss() / getTotalCost()) * 100`.
-  * `buyMore(int additionalQty, double buyPrice)`: Calculates a new weighted average buy price when additional shares are acquired.
-  * `sellSome(int sellQty)`: Decreases the quantity of shares.
-
-#### 3. `Transaction`
-Represents a historical transaction record for the audit log.
-* **Fields**:
-  * `timestamp`: Date and time of the trade.
-  * `type`: "BUY" or "SELL".
-  * `symbol`: Stock ticker.
-  * `quantity`: Number of shares.
-  * `pricePerShare`: Trade price per share.
-  * `totalAmount`: `quantity * pricePerShare`.
-* **Methods**:
-  * `getFormattedTimestamp()`: Converts `LocalDateTime` to a clean `yyyy-MM-dd HH:mm:ss` format.
-
-#### 4. `Investor`
-Maintains investor data and executes core business logic.
-* **Fields**:
-  * `name`: Investor's name.
-  * `balance`: Cash wallet.
-  * `portfolio`: `ArrayList` of `Portfolio` objects.
-  * `transactionHistory`: `ArrayList` of `Transaction` logs.
-* **Methods**:
-  * `buyStock(Stock stock, int quantity)`: Validates cash balance. If valid, deducts funds, updates or creates a `Portfolio` holding, and appends a `Transaction` log.
-  * `sellStock(Stock stock, int quantity)`: Validates that the investor owns the stock and has sufficient shares. If valid, credits cash, decreases holding, removes holding if quantity is zero, and logs the transaction.
-  * `getPortfolioValue()`: Sums the current value of all holdings.
-  * `getTotalAssets()`: Returns `cash balance + portfolio value`.
-
-#### 5. `PortfolioManager`
-Dedicated persistence layer. Supports two interchangeable back-ends:
-* **File I/O** (default) — writes three separate CSV files: `investor.csv`, `portfolio.csv`, `transactions.csv`.
-* **SQLite** — writes a single `trading_platform.db` relational database (requires `sqlite-jdbc-3.53.1.0.jar` on the classpath). Auto-falls back to File I/O if the driver is absent.
-* **Methods**: `save(investor, marketStocks)`, `load(marketStocks)`, `hasSavedData()`, `printStorageInfo()`.
-
-#### 6. `StockTradingPlatform`
-Orchestrates execution. Contains the static entry point `main`, the interactive menu, input sanitizers, GUI launcher, and delegates all persistence calls to `PortfolioManager`.
-* **Methods**:
-  * `readIntInput(...)` / `readDoubleInput(...)`: Ensures the user cannot crash the program by inputting invalid types or out-of-range inputs.
-  * `simulatePriceTicks(double maxChangePct)`: Fluctuates market prices by a small percentage.
-  * `simulateMarketVolatility()`: Triggers larger stock price swings (up to 8% in either direction).
-  * `saveUserData()` / `loadUserData()`: Delegates to `PortfolioManager`; falls back to legacy `portfolio_data.txt` for migration.
+| Field / Method | Type | Description |
+|---|---|---|
+| `symbol` | `String` | Unique ticker code (e.g., `AAPL`) |
+| `companyName` | `String` | Full corporation name |
+| `currentPrice` | `double` | Current trade value |
+| `previousPrice` | `double` | Price before the latest tick |
+| `simulatePriceChange(double pct)` | `void` | Applies a percentage change; stores old price |
+| `getPriceChangePercentage()` | `double` | Computes % deviation between current and previous price |
 
 ---
 
-## 3. Features & Design Decisions
+#### 2. `Portfolio.java`
+Represents an investor's ownership stake in a single stock.
 
-1. **Robust Input Validation**: The scanner loop uses try-catch statements to block letters when numbers are required and rejects out-of-bounds inputs.
-2. **Cost-Averaging Logic**: When multiple buy transactions occur on the same stock at different prices, the system dynamically calculates the new weighted average buy price (cost basis) to accurately compute profit/loss.
-3. **Double-Sided Ticks**: Every time the user displays market data, prices undergo a micro-fluctuation (±1.5%) to mirror a live marketplace.
-4. **Market Volatility Option**: Users can trigger macroeconomic events causing sudden ±8% shifts.
-5. **Session Persistence**: Saving records the investor's cash, portfolio, complete transaction logs, and the *exact prices of the market stocks* so that P/L metrics aren't broken on restarts.
+| Field / Method | Type | Description |
+|---|---|---|
+| `stock` | `Stock` | Reference to the `Stock` object *(Composition)* |
+| `quantity` | `int` | Number of shares held |
+| `averageBuyPrice` | `double` | Weighted average cost basis |
+| `getHoldingValue()` | `double` | `quantity × currentPrice` |
+| `getTotalCost()` | `double` | `quantity × averageBuyPrice` |
+| `getProfitLoss()` | `double` | `holdingValue − totalCost` |
+| `getProfitLossPercentage()` | `double` | `(profitLoss / totalCost) × 100` |
+| `buyMore(int qty, double price)` | `void` | Recalculates weighted average buy price |
+| `sellSome(int qty)` | `void` | Decrements share count |
 
 ---
 
-## 4. File Persistence Structure
+#### 3. `Transaction.java`
+An immutable record of a single buy or sell event.
 
-Two storage back-ends are available. The active mode is chosen at every startup.
+| Field / Method | Type | Description |
+|---|---|---|
+| `timestamp` | `LocalDateTime` | Date and time of the trade |
+| `type` | `String` | `"BUY"` or `"SELL"` |
+| `symbol` | `String` | Stock ticker |
+| `quantity` | `int` | Number of shares traded |
+| `pricePerShare` | `double` | Trade price per share |
+| `totalAmount` | `double` | `quantity × pricePerShare` |
+| `getFormattedTimestamp()` | `String` | Returns `yyyy-MM-dd HH:mm:ss` string |
 
-### Mode 1 — File I/O (CSV, default — no extra dependencies)
+---
 
-Three separate human-readable CSV files are created in the project folder:
+#### 4. `Investor.java`
+Maintains the investor profile and executes all core business logic.
+
+| Field / Method | Type | Description |
+|---|---|---|
+| `name` | `String` | Investor's display name |
+| `balance` | `double` | Available cash |
+| `portfolio` | `ArrayList<Portfolio>` | All active stock holdings |
+| `transactionHistory` | `ArrayList<Transaction>` | Audit log of all trades |
+| `buyStock(Stock s, int qty)` | `void` | Validates balance → deducts cash → updates/creates holding → logs transaction |
+| `sellStock(Stock s, int qty)` | `void` | Validates ownership → credits cash → reduces/removes holding → logs transaction |
+| `getPortfolioValue()` | `double` | Sum of all holding values |
+| `getTotalAssets()` | `double` | `cash balance + portfolio value` |
+
+---
+
+#### 5. `PortfolioManager.java`
+The dedicated persistence layer with two interchangeable back-ends.
+
+| Method | Description |
+|---|---|
+| `save(investor, marketStocks)` | Persists full state to active back-end |
+| `load(marketStocks)` | Restores state from active back-end |
+| `hasSavedData()` | Checks whether a prior save file/database exists |
+| `printStorageInfo()` | Displays active mode and file/db path |
+
+**Auto-Fallback**: If the `sqlite-jdbc` JAR is absent at runtime, the manager silently switches to File I/O and notifies the user.
+
+---
+
+#### 6. `StockTradingPlatform.java`
+The main orchestrator — contains the entry point, menu loop, GUI launcher, and input sanitizers.
+
+| Method | Description |
+|---|---|
+| `readIntInput(...)` | Ensures integer input is within valid range; blocks non-numeric input |
+| `readDoubleInput(...)` | Same as above but for decimals |
+| `simulatePriceTicks(double pct)` | Micro-fluctuates market prices by up to ±1.5% |
+| `simulateMarketVolatility()` | Triggers ±8% swings across all market stocks |
+| `saveUserData()` | Delegates save call to `PortfolioManager` |
+| `loadUserData()` | Delegates load call; handles legacy `portfolio_data.txt` migration |
+
+---
+
+## 💾 File Persistence Structure
+
+### Mode 1 — File I/O (CSV) *(Default — no extra dependencies)*
+
+Three human-readable CSV files are created in the project directory:
 
 | File | Contents |
 |---|---|
 | `investor.csv` | Investor name, cash balance, and all market prices |
-| `portfolio.csv` | One line per stock holding: symbol, quantity, average buy price |
-| `transactions.csv` | Full transaction history: timestamp, type, symbol, qty, price |
+| `portfolio.csv` | One row per stock holding: symbol, quantity, average buy price |
+| `transactions.csv` | Full trade history: timestamp, type, symbol, qty, price |
 
-**Sample `investor.csv`:**
+**`investor.csv`**
 ```
 # investor.csv — Apex Stock Trading Platform
 # name,balance
 Alex Mercer,13162.6000
 MARKET,AAPL,183.7400,185.5000
 MARKET,MSFT,423.8600,420.2000
-...
 ```
 
-**Sample `portfolio.csv`:**
+**`portfolio.csv`**
 ```
 # portfolio.csv — Apex Stock Trading Platform
 # symbol,quantity,averageBuyPrice
 AAPL,10,183.7400
 ```
 
-**Sample `transactions.csv`:**
+**`transactions.csv`**
 ```
 # transactions.csv — Apex Stock Trading Platform
 # timestamp,type,symbol,quantity,pricePerShare
@@ -182,61 +261,86 @@ AAPL,10,183.7400
 
 ---
 
-## 5. SQLite Database Mode
+## 🗄️ SQLite Database Mode
 
-When the `sqlite-jdbc-3.53.1.0.jar` is on the classpath, users can select **Option 2 (SQLite)** at startup. A single `trading_platform.db` file is created with four tables:
+When `sqlite-jdbc-3.53.1.0.jar` is on the classpath, users can select **Option 2** at startup. A single `trading_platform.db` file is created with four normalized tables:
 
 | Table | Purpose |
 |---|---|
-| `investors` | Stores investor name and cash balance (single-user, `id = 1`) |
-| `market_prices` | Current and previous price for every market stock |
+| `investors` | Investor name and cash balance (single-user, `id = 1`) |
+| `market_prices` | Current and previous price for every tracked stock |
 | `holdings` | Active portfolio positions (symbol, qty, avg cost) |
-| `transactions` | Immutable append-only transaction ledger |
+| `transactions` | Immutable, append-only transaction ledger |
 
-Key properties:
-- **Atomic writes** — all changes are committed inside a single SQL transaction; rolled back on any error.
-- **Append-only transactions** — only new trades are inserted; existing rows are never rewritten.
-- **Auto-fallback** — if the JDBC driver JAR is missing, the application silently switches to File I/O and notifies the user.
+**Key properties:**
+- ⚛️ **Atomic writes** — all changes committed inside a single SQL transaction; rolled back on any error.
+- 📝 **Append-only transactions** — existing rows are never modified; only new trades are inserted.
+- 🔄 **Auto-fallback** — missing JAR causes silent downgrade to File I/O with a user notification.
 
 ---
 
-## 6. Compilation & Execution Steps
+## ⚙️ Compilation & Execution
 
-Follow these terminal steps inside the project folder:
+### Prerequisites
 
-### A. Compile — File I/O mode (no extra JARs needed)
+- **Java JDK 21+** installed and `javac` / `java` on your system `PATH`.
+- *(Optional)* `sqlite-jdbc-3.53.1.0.jar` placed in the project folder for SQLite mode.
+
+---
+
+### Step 1 — Navigate to the Project Folder
+
+```powershell
+cd "C:\...\Stock Trading Platform"
+```
+
+---
+
+### Step 2 — Compile
+
+#### File I/O mode (no extra JARs needed)
 ```powershell
 javac -encoding UTF-8 *.java
 ```
 
-### B. Compile — with SQLite support
-The `sqlite-jdbc-3.53.1.0.jar` is already downloaded into the project folder.
+#### With SQLite support *(recommended)*
 ```powershell
 javac -encoding UTF-8 -cp ".;sqlite-jdbc-3.53.1.0.jar" *.java
 ```
 
-### C. Run — File I/O mode
+> **Tip:** Always compile with the SQLite JAR on the classpath. It does no harm if you choose File I/O at runtime.
+
+---
+
+### Step 3 — Run
+
+#### File I/O mode
 ```powershell
 java StockTradingPlatform
 ```
 
-### D. Run — with SQLite support
+#### With SQLite support
 ```powershell
 java -cp ".;sqlite-jdbc-3.53.1.0.jar" StockTradingPlatform
 ```
 
-Upon startup you will be prompted in order:
+---
 
-1. **Storage mode** — `1` for CSV File I/O (default) · `2` for SQLite Database
-2. **Interface mode** — `1` for GUI (default) · `2` for CLI
+### Step 4 — Startup Prompts
 
-> **Tip:** Always compile with the SQLite JAR on the classpath. The JAR does no harm if you choose File I/O at runtime.
+Upon launch you will be prompted to choose two options:
+
+```
+1. Storage Mode  →  1 = CSV File I/O (default)  |  2 = SQLite Database
+2. Interface Mode  →  1 = GUI (default)  |  2 = CLI
+```
 
 ---
 
-## 7. Sample Input & Output Sessions
+## 🎬 Sample Sessions
 
-### Scenario A: Starting a New Profile
+### 🆕 Starting a New Profile (CLI)
+
 ```
 ##################################################
 ##  WELCOME TO THE APEX STOCK TRADING PLATFORM  ##
@@ -263,7 +367,10 @@ Enter initial cash deposit (Default $10,000): 15000
 Welcome, Alex Mercer! Your account is active with a cash balance of $15,000.00.
 ```
 
-### Scenario B: Viewing the Dashboard Menu
+---
+
+### 📊 Dashboard Menu
+
 ```
 =======================================================
   APEX STOCK TRADING DASHBOARD | Cash: $15,000.00
@@ -282,7 +389,10 @@ Welcome, Alex Mercer! Your account is active with a cash balance of $15,000.00.
 Choose an option (1-9):
 ```
 
-### Scenario C: Purchasing Stocks
+---
+
+### 💰 Purchasing Stocks
+
 ```
 Choose an option (1-9): 2
 
@@ -294,7 +404,10 @@ Enter quantity to buy: 10
 Success: Bought 10 shares of AAPL (Apple Inc.) at $183.74 per share.
 ```
 
-### Scenario D: Checking Portfolio Details
+---
+
+### 📈 Portfolio Details
+
 ```
 ==============================================================================================================
  PORTFOLIO SUMMARY FOR ALEX MERCER
@@ -309,7 +422,10 @@ Success: Bought 10 shares of AAPL (Apple Inc.) at $183.74 per share.
 ==============================================================================================================
 ```
 
-### Scenario E: Selling Stocks with Validation Check
+---
+
+### ⚠️ Sell Validation
+
 ```
 Choose an option (1-9): 3
 
@@ -321,7 +437,10 @@ Enter quantity to sell: 15
 Error: Insufficient shares. You own 10 shares, but tried to sell 15.
 ```
 
-### Scenario F: Saving with SQLite back-end
+---
+
+### 🗄️ Saving with SQLite
+
 ```
 Choose storage option (1-2, Default 1): 2
 [PortfolioManager] Storage back-end: SQLite (trading_platform.db)
@@ -331,3 +450,49 @@ Choose storage option (1-2, Default 1): 2
 Choose an option (1-9): 7
 Portfolio data saved successfully (SQLITE mode).
 ```
+
+---
+
+## 📁 Project Structure
+
+```
+Stock Trading Platform/
+│
+├── Stock.java                    # Market security model
+├── Portfolio.java                # Investor holding model (Composition with Stock)
+├── Transaction.java              # Immutable trade record model
+├── Investor.java                 # Core business logic — buy, sell, balance
+├── PortfolioManager.java         # Persistence layer — CSV and SQLite back-ends
+├── StockTradingPlatform.java     # Entry point, menu orchestration, GUI launcher
+│
+├── sqlite-jdbc-3.53.1.0.jar      # (Optional) SQLite JDBC driver
+│
+├── investor.csv                  # [Auto-generated] Investor state (File I/O mode)
+├── portfolio.csv                 # [Auto-generated] Holdings (File I/O mode)
+├── transactions.csv              # [Auto-generated] Trade history (File I/O mode)
+├── trading_platform.db           # [Auto-generated] Full database (SQLite mode)
+│
+└── README.md                     # This file
+```
+
+---
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create a feature branch: `git checkout -b feature/your-feature-name`
+3. Commit your changes: `git commit -m "Add: your feature description"`
+4. Push to your branch: `git push origin feature/your-feature-name`
+5. Open a Pull Request
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License** — free to use, modify, and distribute with attribution.
+
+---
+
+<div align="center">
+  Built with ☕ Java · Designed to teach OOP principles through hands-on simulation
+</div>
